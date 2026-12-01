@@ -48,38 +48,36 @@ that returns either a failure or an awaitable tuple.
 This does not match the conventional Python pattern,
 so `trcks` does not provide it.
 
-???+ example
+```pycon
+>>> import asyncio
+>>> from trcks import AwaitableResultTuple, ResultTuple
+>>>
+>>> # A conventional asynchronous function that returns a tuple
+>>> # or raises a ValueError looks like this:
+>>> async def read_scores(user_id: int) -> tuple[int, ...]:
+...     await asyncio.sleep(0.001)
+...     if user_id != 1:
+...         raise ValueError("User does not exist")
+...     return (90, 85, 100)
+>>>
+>>> # The trcks equivalent returns the failure instead of raising it.
+>>> # Calling it returns an AwaitableResultTuple.
+>>> # Awaiting that returns a ResultTuple:
+>>> async def read_scores_rop(user_id: int) -> ResultTuple[str, int]:
+...     await asyncio.sleep(0.001)
+...     if user_id != 1:
+...         return "failure", "User does not exist"
+...     return "success", (90, 85, 100)
+>>>
+>>> async def main() -> None:
+...     a_rslt: AwaitableResultTuple[str, int] = read_scores_rop(2)
+...     rslt: ResultTuple[str, int] = await a_rslt
+...     print(rslt)
+>>>
+>>> asyncio.run(main())
+('failure', 'User does not exist')
 
-    ```pycon
-    >>> import asyncio
-    >>> from trcks import AwaitableResultTuple, ResultTuple
-    >>>
-    >>> # A conventional asynchronous function that returns a tuple
-    >>> # or raises a ValueError looks like this:
-    >>> async def read_scores(user_id: int) -> tuple[int, ...]:
-    ...     await asyncio.sleep(0.001)
-    ...     if user_id != 1:
-    ...         raise ValueError("User does not exist")
-    ...     return (90, 85, 100)
-    >>>
-    >>> # The trcks equivalent returns the failure instead of raising it.
-    >>> # Calling it returns an AwaitableResultTuple.
-    >>> # Awaiting that returns a ResultTuple:
-    >>> async def read_scores_rop(user_id: int) -> ResultTuple[str, int]:
-    ...     await asyncio.sleep(0.001)
-    ...     if user_id != 1:
-    ...         return "failure", "User does not exist"
-    ...     return "success", (90, 85, 100)
-    >>>
-    >>> async def main() -> None:
-    ...     a_rslt: AwaitableResultTuple[str, int] = read_scores_rop(2)
-    ...     rslt: ResultTuple[str, int] = await a_rslt
-    ...     print(rslt)
-    >>>
-    >>> asyncio.run(main())
-    ('failure', 'User does not exist')
-
-    ```
+```
 
 ## Which static type checkers does `trcks` support?
 

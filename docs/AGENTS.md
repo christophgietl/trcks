@@ -30,7 +30,8 @@ Write instead:
 
 ## Further instructions
 
-- Use expanded admonitions (`???+ example`) for primary examples.
+- Put primary examples in top-level fenced code blocks
+  with the `pycon` language tag.
 - Use collapsed admonitions (`??? example "Step by step"`) for optional
   step-by-step breakdowns and other optional deep-dives.
 - Keep doctest examples self-contained per file.
