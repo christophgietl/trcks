@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import math
-from collections.abc import Callable, Coroutine
+from collections.abc import Coroutine
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
 import pytest
@@ -28,16 +28,7 @@ if TYPE_CHECKING:
 
 _RecordedCalls: TypeAlias = list[tuple[tuple[object, ...], dict[str, object]]]
 
-_TO_PAIR: Final[Callable[[int], tuple[int, int]]] = lambda n: (n, n)  # noqa: E731
-
 _FLOATS: Final[tuple[float, ...]] = (0.0, 1.5, -2.3, 100.75, math.pi, -math.e)
-_OBJECTS: Final[tuple[object, ...]] = (
-    21,
-    _TO_PAIR,
-    "test",
-    [1, 2, 3],
-    {"a": 1},
-)
 _RESULTS: Final[tuple[Result[str, float], ...]] = (
     ("success", 21),
     ("failure", "negative"),
@@ -90,6 +81,19 @@ async def _get_square_root_safely_and_slowly(
 async def _stringify_slowly(o: object) -> str:
     await asyncio.sleep(0.001)
     return str(o)
+
+
+def _to_pair(n: int) -> tuple[int, int]:
+    return n, n
+
+
+_OBJECTS: Final[tuple[object, ...]] = (
+    21,
+    _to_pair,
+    "test",
+    [1, 2, 3],
+    {"a": 1},
+)
 
 
 @pytest.mark.parametrize(
