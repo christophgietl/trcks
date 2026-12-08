@@ -77,6 +77,14 @@ from trcks.fp._monads import awaitable_result as ar
 from trcks.fp._monads import awaitable_result_tuple as art
 from trcks.fp._monads import result_tuple as rt
 from trcks.fp._monads.result import (
+    MapFailure,
+    MapFailureToResult,
+    MapSuccess,
+    MapSuccessToResult,
+    TapFailure,
+    TapFailureToResult,
+    TapSuccess,
+    TapSuccessToResult,
     construct_failure,
     construct_success,
     map_failure,
@@ -87,6 +95,8 @@ from trcks.fp._monads.result import (
     tap_failure_to_result,
     tap_success,
     tap_success_to_result,
+    widen_failure_to_result,
+    widen_success_to_result,
 )
 from trcks.fp.composition import compose
 
@@ -104,6 +114,14 @@ if TYPE_CHECKING:
     )
 
 __all__ = [
+    "MapFailure",
+    "MapFailureToResult",
+    "MapSuccess",
+    "MapSuccessToResult",
+    "TapFailure",
+    "TapFailureToResult",
+    "TapSuccess",
+    "TapSuccessToResult",
     "construct_failure",
     "construct_success",
     "map_failure",
@@ -146,6 +164,8 @@ __all__ = [
     "tap_success_to_result_iterable",
     "tap_success_to_result_tuple",
     "tap_success_to_tuple",
+    "widen_failure_to_result",
+    "widen_success_to_result",
 ]
 __docformat__ = "google"
 

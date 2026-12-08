@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Concatenate, Never, ParamSpec, assert_type
+from typing import TYPE_CHECKING, Concatenate, Never, ParamSpec, Protocol, assert_type
 
-from trcks._typing import TypeVar
+from trcks._typing import TypeVar, override
 from trcks.fp._monads import identity as i
 from trcks.fp.composition import compose
 
@@ -16,11 +16,133 @@ __docformat__ = "google"
 
 _F = TypeVar("_F")
 _F1 = TypeVar("_F1")
+_F1_contra = TypeVar("_F1_contra", contravariant=True)
 _F2 = TypeVar("_F2")
+_F2_co = TypeVar("_F2_co", covariant=True)
 _P = ParamSpec("_P")
 _S = TypeVar("_S")
 _S1 = TypeVar("_S1")
+_S1_contra = TypeVar("_S1_contra", contravariant=True)
 _S2 = TypeVar("_S2")
+_S2_co = TypeVar("_S2_co", covariant=True)
+
+
+class MapFailureToResult(Protocol[_F1_contra, _F2_co, _S2_co]):
+    """The return type of [trcks.fp.monads.result.map_failure_to_result][]."""
+
+    def __call__(
+        self, rslt: Result[_F1_contra, _S1], /
+    ) -> Result[_F2_co, _S1 | _S2_co]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class MapFailure(
+    MapFailureToResult[_F1_contra, _F2_co, Never], Protocol[_F1_contra, _F2_co]
+):
+    """The return type of [trcks.fp.monads.result.map_failure][]."""
+
+    @override
+    def __call__(self, rslt: Result[_F1_contra, _S1], /) -> Result[_F2_co, _S1]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class MapSuccessToResult(Protocol[_S1_contra, _F2_co, _S2_co]):
+    """The return type of [trcks.fp.monads.result.map_success_to_result][]."""
+
+    def __call__(
+        self, rslt: Result[_F1, _S1_contra], /
+    ) -> Result[_F1 | _F2_co, _S2_co]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class MapSuccess(
+    MapSuccessToResult[_S1_contra, Never, _S2_co], Protocol[_S1_contra, _S2_co]
+):
+    """The return type of [trcks.fp.monads.result.map_success][]."""
+
+    @override
+    def __call__(self, rslt: Result[_F1, _S1_contra], /) -> Result[_F1, _S2_co]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapFailureToResult(MapFailureToResult[_F1, _F1, _S2_co], Protocol[_F1, _S2_co]):
+    """The return type of [trcks.fp.monads.result.tap_failure_to_result][]."""
+
+    @override
+    def __call__(self, rslt: Result[_F1, _S1], /) -> Result[_F1, _S1 | _S2_co]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapFailure(TapFailureToResult[_F1, Never], Protocol[_F1]):
+    """The return type of [trcks.fp.monads.result.tap_failure][]."""
+
+    @override
+    def __call__(self, rslt: Result[_F1, _S1], /) -> Result[_F1, _S1]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapSuccessToResult(MapSuccessToResult[_S1, _F2_co, _S1], Protocol[_S1, _F2_co]):
+    """The return type of [trcks.fp.monads.result.tap_success_to_result][]."""
+
+    @override
+    def __call__(self, rslt: Result[_F1, _S1], /) -> Result[_F1 | _F2_co, _S1]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapSuccess(TapSuccessToResult[_S1, Never], Protocol[_S1]):
+    """The return type of [trcks.fp.monads.result.tap_success][]."""
+
+    @override
+    def __call__(self, rslt: Result[_F1, _S1], /) -> Result[_F1, _S1]:
+        """Args:
+            rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
 
 
 def construct_failure(value: _F, /) -> Failure[_F]:
@@ -62,7 +184,7 @@ def map_failure(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F2, _S1]]:
+) -> MapFailure[_F1, _F2]:
     """Create function that maps [trcks.Failure][] values to [trcks.Failure][] values.
 
     [trcks.Success][] values are left unchanged.
@@ -95,7 +217,7 @@ def map_failure_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F2, _S1 | _S2]]:
+) -> MapFailureToResult[_F1, _F2, _S2]:
     """Create function that maps [trcks.Failure][] values
     to [trcks.Failure][] and [trcks.Success][] values.
 
@@ -145,7 +267,7 @@ def map_success(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F1, _S2]]:
+) -> MapSuccess[_S1, _S2]:
     """Create function that maps [trcks.Success][] values to [trcks.Success][] values.
 
     [trcks.Failure][] values are left unchanged.
@@ -181,7 +303,7 @@ def map_success_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F1 | _F2, _S2]]:
+) -> MapSuccessToResult[_S1, _F2, _S2]:
     """Create function that maps [trcks.Success][] values
     to [trcks.Failure][] and [trcks.Success][] values.
 
@@ -236,7 +358,7 @@ def tap_failure(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F1, _S1]]:
+) -> TapFailure[_F1]:
     """Create function that applies a side effect to [trcks.Failure][] values.
 
     [trcks.Success][] values are passed on without side effects.
@@ -261,7 +383,7 @@ def tap_failure_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F1, _S1 | _S2]]:
+) -> TapFailureToResult[_F1, _S2]:
     """Create function that applies a side effect with return type [trcks.Result][]
     to [trcks.Failure][] values.
 
@@ -302,7 +424,7 @@ def tap_success(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F1, _S1]]:
+) -> TapSuccess[_S1]:
     """Create function that applies a side effect to [trcks.Success][] values.
 
     [trcks.Failure][] values are passed on without side effects.
@@ -327,7 +449,7 @@ def tap_success_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[Result[_F1, _S1]], Result[_F1 | _F2, _S1]]:
+) -> TapSuccessToResult[_S1, _F2]:
     """Create function that applies a side effect with return type [trcks.Result][]
     to [trcks.Success][] values.
 
@@ -361,3 +483,37 @@ def tap_success_to_result(
                 raise TypeError(msg)
 
     return map_success_to_result(bypassed_callable)
+
+
+def widen_failure_to_result(failure: Failure[_F], /) -> Result[_F, Never]:
+    """Return a [trcks.Failure][] object unchanged.
+
+    Args:
+        failure: Object to be returned.
+
+    Returns:
+        The object provided by the argument.
+
+    Examples:
+        >>> from trcks.fp.monads import result as r
+        >>> r.widen_failure_to_result(("failure", "negative value"))
+        ('failure', 'negative value')
+    """
+    return failure
+
+
+def widen_success_to_result(success: Success[_S], /) -> Result[Never, _S]:
+    """Return a [trcks.Success][] object unchanged.
+
+    Args:
+        success: Object to be returned.
+
+    Returns:
+        The object provided by the argument.
+
+    Examples:
+        >>> from trcks.fp.monads import result as r
+        >>> r.widen_success_to_result(("success", 42))
+        ('success', 42)
+    """
+    return success

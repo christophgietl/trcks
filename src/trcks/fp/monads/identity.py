@@ -331,12 +331,11 @@ def map_to_result(
         >>> assert_non_negative(-1)
         ('failure', 'negative value')
     """
-    c: Composable2[
-        [_T1],
-        Result[Never, _T1],
-        Result[_F, _S],
-    ] = (r.construct_success, r.map_success_to_result(callable_, *args, **kwargs))
-    return compose(*c)
+    return compose(
+        r.construct_success,
+        r.widen_success_to_result,
+        r.map_success_to_result(callable_, *args, **kwargs),
+    )
 
 
 def map_to_result_iterable(
@@ -705,12 +704,11 @@ def tap_to_result(
         Positive float: 3.5
         ('success', 3.5)
     """
-    c: Composable2[
-        [_T1],
-        Result[Never, _T1],
-        Result[_F, _T1],
-    ] = (r.construct_success, r.tap_success_to_result(callable_, *args, **kwargs))
-    return compose(*c)
+    return compose(
+        r.construct_success,
+        r.widen_success_to_result,
+        r.tap_success_to_result(callable_, *args, **kwargs),
+    )
 
 
 def tap_to_result_iterable(
