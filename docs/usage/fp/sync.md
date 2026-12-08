@@ -264,3 +264,24 @@ The functions [trcks.fp.monads.identity.map_to_result][] and
 ('failure', 'not found')
 
 ```
+
+The module [trcks.fp.monads.result_tuple][] also provides the function
+[trcks.fp.monads.result_tuple.widen_successes_to_result_tuple][].
+It returns its argument unchanged, but with the static type widened
+from [trcks.SuccessTuple][] to [trcks.ResultTuple][].
+Static type checkers can then verify compositions in which
+a [trcks.SuccessTuple][] value flows into a step
+that accepts a [trcks.ResultTuple][] value.
+The functions [trcks.fp.monads.identity.map_to_result_iterable][],
+[trcks.fp.monads.identity.tap_to_result_iterable][],
+[trcks.fp.monads.tuple_.map_to_result][],
+[trcks.fp.monads.tuple_.map_to_result_iterable][],
+[trcks.fp.monads.tuple_.tap_to_result][], and
+[trcks.fp.monads.tuple_.tap_to_result_iterable][] use it internally.
+
+```pycon
+>>> from trcks.fp.monads import result_tuple as rt
+>>> rt.widen_successes_to_result_tuple(("success", (42,)))
+('success', (42,))
+
+```

@@ -129,6 +129,9 @@ changes only the static type.
 The helper [trcks.fp.monads.awaitable_result.widen_success_to_awaitable_result][]
 returns an [trcks.AwaitableSuccess][] value unchanged,
 but with the static type widened to [trcks.AwaitableResult][].
+The helper [trcks.fp.monads.result_tuple.widen_successes_to_result_tuple][]
+returns a [trcks.SuccessTuple][] value unchanged,
+but with the static type widened to [trcks.ResultTuple][].
 
 Narrowing is the reverse direction.
 It narrows a [trcks.Result][] value to its [trcks.Success][] member
