@@ -244,3 +244,23 @@ LOG: Wrote 1 to disk.
 ('failure', 'User does not exist')
 
 ```
+
+The module [trcks.fp.monads.result][] also provides the functions
+[trcks.fp.monads.result.widen_success_to_result][] and
+[trcks.fp.monads.result.widen_failure_to_result][].
+They return their argument unchanged, but with the static type widened
+from [trcks.Success][] or [trcks.Failure][] to [trcks.Result][].
+Static type checkers can then verify compositions in which
+a [trcks.Success][] value or a [trcks.Failure][] value flows into a step
+that accepts a [trcks.Result][] value.
+The functions [trcks.fp.monads.identity.map_to_result][] and
+[trcks.fp.monads.identity.tap_to_result][] use
+[trcks.fp.monads.result.widen_success_to_result][] internally.
+
+```pycon
+>>> r.widen_success_to_result(("success", 42))
+('success', 42)
+>>> r.widen_failure_to_result(("failure", "not found"))
+('failure', 'not found')
+
+```

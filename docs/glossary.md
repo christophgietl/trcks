@@ -113,3 +113,21 @@ A side effect is an operation (such as logging or file I/O) that does
 not change the value flowing through the pipeline.
 The `tap*` helpers run a side effect and then return the original
 value unchanged, keeping the pipeline intact.
+
+## Widening and narrowing
+
+Widening turns a [trcks.Success][] value or a [trcks.Failure][] value
+into a [trcks.Result][] value.
+The helpers [trcks.fp.monads.result.widen_success_to_result][] and
+[trcks.fp.monads.result.widen_failure_to_result][] return their argument
+unchanged, but with the static type widened to [trcks.Result][].
+This helps static type checkers when a [trcks.Success][] value or
+a [trcks.Failure][] value flows into a step that accepts
+a [trcks.Result][] value.
+Unlike promotion, widening stays within the same monad and
+changes only the static type.
+
+Narrowing is the reverse direction.
+It narrows a [trcks.Result][] value to its [trcks.Success][] member
+or to its [trcks.Failure][] member,
+for example with an `if` statement or a `match` statement.
