@@ -12,8 +12,14 @@ if sys.version_info >= (3, 13):  # pragma: no cover
 else:  # pragma: no cover
     from typing_extensions import TypeVar, deprecated
 
+if sys.version_info >= (3, 12):  # pragma: no cover
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override
+
 __all__ = [
     "TypeVar",
     "deprecated",
+    "override",
 ]
 __docformat__ = "google"
