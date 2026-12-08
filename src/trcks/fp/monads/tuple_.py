@@ -364,15 +364,11 @@ def map_to_result(
         >>> double_if_positive_tuple((1, -1, 2))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        ResultTuple[Never, _T1],
-        ResultTuple[_F, _S],
-    ] = (
+    return compose(
         rt.construct_successes_from_iterable,
+        rt.widen_successes_to_result_tuple,
         rt.map_successes_to_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def map_to_result_iterable(
@@ -413,15 +409,11 @@ def map_to_result_iterable(
         >>> expand_if_positive_tuple((1, -1, 2))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        ResultTuple[Never, _T1],
-        ResultTuple[_F, _S],
-    ] = (
+    return compose(
         rt.construct_successes_from_iterable,
+        rt.widen_successes_to_result_tuple,
         rt.map_successes_to_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use map_to_result_iterable instead")
@@ -711,15 +703,11 @@ def tap_to_result(
         >>> audit_successes((1, -1, 2))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        ResultTuple[Never, _T1],
-        ResultTuple[_F, _T1],
-    ] = (
+    return compose(
         rt.construct_successes_from_iterable,
+        rt.widen_successes_to_result_tuple,
         rt.tap_successes_to_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def tap_to_result_iterable(
@@ -763,15 +751,11 @@ def tap_to_result_iterable(
         >>> audit_successes((1, -1))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        ResultTuple[Never, _T1],
-        ResultTuple[_F, _T1],
-    ] = (
+    return compose(
         rt.construct_successes_from_iterable,
+        rt.widen_successes_to_result_tuple,
         rt.tap_successes_to_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use tap_to_result_iterable instead")

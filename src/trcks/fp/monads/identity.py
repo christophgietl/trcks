@@ -368,15 +368,11 @@ def map_to_result_iterable(
         >>> duplicate_value(-1)
         ('failure', 'negative value')
     """
-    c: Composable2[
-        [_T1],
-        ResultTuple[Never, _T1],
-        ResultTuple[_F, _S],
-    ] = (
+    return compose(
         rt.construct_successes,
+        rt.widen_successes_to_result_tuple,
         rt.map_successes_to_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use map_to_result_iterable instead")
@@ -751,15 +747,11 @@ def tap_to_result_iterable(
         Positive float: 3.5
         ('success', (3.5, 3.5))
     """
-    c: Composable2[
-        [_T1],
-        ResultTuple[Never, _T1],
-        ResultTuple[_F, _T1],
-    ] = (
+    return compose(
         rt.construct_successes,
+        rt.widen_successes_to_result_tuple,
         rt.tap_successes_to_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use tap_to_result_iterable instead")
