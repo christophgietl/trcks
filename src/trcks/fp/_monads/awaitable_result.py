@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Concatenate, Never, ParamSpec, assert_type
+from typing import TYPE_CHECKING, Concatenate, Never, ParamSpec, Protocol, assert_type
 
-from trcks._typing import TypeVar
+from trcks._typing import TypeVar, override
 from trcks.fp._monads import awaitable as a
 from trcks.fp._monads import result as r
 from trcks.fp.composition import compose
@@ -16,11 +16,169 @@ __docformat__ = "google"
 
 _F = TypeVar("_F")
 _F1 = TypeVar("_F1")
+_F1_contra = TypeVar("_F1_contra", contravariant=True)
 _F2 = TypeVar("_F2")
+_F2_co = TypeVar("_F2_co", covariant=True)
 _P = ParamSpec("_P")
 _S = TypeVar("_S")
 _S1 = TypeVar("_S1")
+_S1_contra = TypeVar("_S1_contra", contravariant=True)
 _S2 = TypeVar("_S2")
+_S2_co = TypeVar("_S2_co", covariant=True)
+
+
+class MapFailureToResult(Protocol[_F1_contra, _F2_co, _S2_co]):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.map_failure_to_result][] and
+    [trcks.fp.monads.awaitable_result.map_failure_to_awaitable_result][].
+    """
+
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1_contra, _S1], /
+    ) -> AwaitableResult[_F2_co, _S1 | _S2_co]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class MapFailure(
+    MapFailureToResult[_F1_contra, _F2_co, Never], Protocol[_F1_contra, _F2_co]
+):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.map_failure][] and
+    [trcks.fp.monads.awaitable_result.map_failure_to_awaitable][].
+    """
+
+    @override
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1_contra, _S1], /
+    ) -> AwaitableResult[_F2_co, _S1]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class MapSuccessToResult(Protocol[_S1_contra, _F2_co, _S2_co]):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.map_success_to_result][] and
+    [trcks.fp.monads.awaitable_result.map_success_to_awaitable_result][].
+    """
+
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1, _S1_contra], /
+    ) -> AwaitableResult[_F1 | _F2_co, _S2_co]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class MapSuccess(
+    MapSuccessToResult[_S1_contra, Never, _S2_co], Protocol[_S1_contra, _S2_co]
+):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.map_success][] and
+    [trcks.fp.monads.awaitable_result.map_success_to_awaitable][].
+    """
+
+    @override
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1, _S1_contra], /
+    ) -> AwaitableResult[_F1, _S2_co]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapFailureToResult(MapFailureToResult[_F1, _F1, _S2_co], Protocol[_F1, _S2_co]):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.tap_failure_to_result][] and
+    [trcks.fp.monads.awaitable_result.tap_failure_to_awaitable_result][].
+    """
+
+    @override
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1, _S1], /
+    ) -> AwaitableResult[_F1, _S1 | _S2_co]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapFailure(TapFailureToResult[_F1, Never], Protocol[_F1]):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.tap_failure][] and
+    [trcks.fp.monads.awaitable_result.tap_failure_to_awaitable][].
+    """
+
+    @override
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1, _S1], /
+    ) -> AwaitableResult[_F1, _S1]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapSuccessToResult(MapSuccessToResult[_S1, _F2_co, _S1], Protocol[_S1, _F2_co]):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.tap_success_to_result][] and
+    [trcks.fp.monads.awaitable_result.tap_success_to_awaitable_result][].
+    """
+
+    @override
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1, _S1], /
+    ) -> AwaitableResult[_F1 | _F2_co, _S1]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
+
+
+class TapSuccess(TapSuccessToResult[_S1, Never], Protocol[_S1]):
+    """The return type of
+    [trcks.fp.monads.awaitable_result.tap_success][] and
+    [trcks.fp.monads.awaitable_result.tap_success_to_awaitable][].
+    """
+
+    @override
+    def __call__(
+        self, a_rslt: AwaitableResult[_F1, _S1], /
+    ) -> AwaitableResult[_F1, _S1]:
+        """Args:
+            a_rslt: Input.
+
+        Returns:
+            Output.
+        """
+        ...
 
 
 def construct_failure(value: _F, /) -> AwaitableFailure[_F]:
@@ -157,7 +315,7 @@ def map_failure(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F2, _S1]]:
+) -> MapFailure[_F1, _F2]:
     """Create function that maps [trcks.AwaitableFailure][]
     to [trcks.AwaitableFailure][] values.
 
@@ -199,7 +357,7 @@ def map_failure_to_awaitable(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F2, _S1]]:
+) -> MapFailure[_F1, _F2]:
     """Create function that maps [trcks.AwaitableFailure][]
     to [trcks.AwaitableFailure][] values.
 
@@ -249,7 +407,7 @@ def map_failure_to_awaitable_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F2, _S1 | _S2]]:
+) -> MapFailureToResult[_F1, _F2, _S2]:
     """Create function that maps [trcks.AwaitableFailure][] values
     to [trcks.AwaitableResult][] values.
 
@@ -314,7 +472,7 @@ def map_failure_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F2, _S1 | _S2]]:
+) -> MapFailureToResult[_F1, _F2, _S2]:
     """Create function that maps [trcks.AwaitableFailure][] values
     to [trcks.AwaitableResult][] values.
 
@@ -363,7 +521,7 @@ def map_success(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S2]]:
+) -> MapSuccess[_S1, _S2]:
     """Create function that maps [trcks.AwaitableSuccess][]
     to [trcks.AwaitableSuccess][] values.
 
@@ -409,7 +567,7 @@ def map_success_to_awaitable(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S2]]:
+) -> MapSuccess[_S1, _S2]:
     """Create function that maps [trcks.AwaitableSuccess][]
     to [trcks.AwaitableSuccess][] values.
 
@@ -462,7 +620,7 @@ def map_success_to_awaitable_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1 | _F2, _S2]]:
+) -> MapSuccessToResult[_S1, _F2, _S2]:
     """Create function that maps [trcks.AwaitableSuccess][] values
     to [trcks.AwaitableResult][] values.
 
@@ -528,7 +686,7 @@ def map_success_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1 | _F2, _S2]]:
+) -> MapSuccessToResult[_S1, _F2, _S2]:
     """Create function that maps [trcks.AwaitableSuccess][] values
     to [trcks.AwaitableResult][] values.
 
@@ -579,7 +737,7 @@ def tap_failure(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S1]]:
+) -> TapFailure[_F1]:
     """Create function that applies a synchronous side effect
     to [trcks.AwaitableFailure][] values.
 
@@ -606,7 +764,7 @@ def tap_failure_to_awaitable(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S1]]:
+) -> TapFailure[_F1]:
     """Create function that applies an asynchronous side effect
     to [trcks.AwaitableFailure][] values.
 
@@ -638,7 +796,7 @@ def tap_failure_to_awaitable_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S1 | _S2]]:
+) -> TapFailureToResult[_F1, _S2]:
     """Create function that applies an asynchronous side effect
     with return type [trcks.AwaitableResult][] to [trcks.AwaitableFailure][] values.
 
@@ -680,7 +838,7 @@ def tap_failure_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S1 | _S2]]:
+) -> TapFailureToResult[_F1, _S2]:
     """Create function that applies a synchronous side effect
     with return type [trcks.Result][] to [trcks.AwaitableFailure][] values.
 
@@ -710,7 +868,7 @@ def tap_success(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S1]]:
+) -> TapSuccess[_S1]:
     """Create function that applies a synchronous side effect
     to [trcks.AwaitableSuccess][] values.
 
@@ -737,7 +895,7 @@ def tap_success_to_awaitable(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1, _S1]]:
+) -> TapSuccess[_S1]:
     """Create function that applies an asynchronous side effect
     to [trcks.AwaitableSuccess][] values.
 
@@ -769,7 +927,7 @@ def tap_success_to_awaitable_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1 | _F2, _S1]]:
+) -> TapSuccessToResult[_S1, _F2]:
     """Create function that applies an asynchronous side effect
     with return type [trcks.AwaitableResult][] to [trcks.AwaitableSuccess][] values.
 
@@ -811,7 +969,7 @@ def tap_success_to_result(
     /,
     *args: _P.args,
     **kwargs: _P.kwargs,
-) -> Callable[[AwaitableResult[_F1, _S1]], AwaitableResult[_F1 | _F2, _S1]]:
+) -> TapSuccessToResult[_S1, _F2]:
     """Create function that applies a synchronous side effect
     with return type [trcks.Result][] to [trcks.AwaitableSuccess][] values.
 
@@ -868,3 +1026,25 @@ async def to_coroutine_result(a_rslt: AwaitableResult[_F, _S], /) -> Result[_F, 
         >>> loop.close()
     """
     return await a_rslt
+
+
+def widen_success_to_awaitable_result(
+    awtbl_success: AwaitableSuccess[_S], /
+) -> AwaitableResult[Never, _S]:
+    """Return an [trcks.AwaitableSuccess][] object unchanged.
+
+    Args:
+        awtbl_success: Object to be returned.
+
+    Returns:
+        The object provided by the argument.
+
+    Examples:
+        >>> import asyncio
+        >>> from trcks.fp.monads import awaitable_result as ar
+        >>> awtbl_success = ar.construct_success(42)
+        >>> a_rslt = ar.widen_success_to_awaitable_result(awtbl_success)
+        >>> asyncio.run(ar.to_coroutine_result(a_rslt))
+        ('success', 42)
+    """
+    return awtbl_success

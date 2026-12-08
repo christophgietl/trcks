@@ -126,6 +126,9 @@ a [trcks.Failure][] value flows into a step that accepts
 a [trcks.Result][] value.
 Unlike promotion, widening stays within the same monad and
 changes only the static type.
+The helper [trcks.fp.monads.awaitable_result.widen_success_to_awaitable_result][]
+returns an [trcks.AwaitableSuccess][] value unchanged,
+but with the static type widened to [trcks.AwaitableResult][].
 
 Narrowing is the reverse direction.
 It narrows a [trcks.Result][] value to its [trcks.Success][] member
