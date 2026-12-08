@@ -397,19 +397,19 @@ Transformed to 'Length: 5'.
 
 ```
 
-The widening methods
+The promotion methods
 [trcks.oop.AwaitableTupleWrapper.map_to_result][],
 [trcks.oop.AwaitableTupleWrapper.map_to_result_iterable][],
 [trcks.oop.AwaitableTupleWrapper.map_to_awaitable_result][], and
 [trcks.oop.AwaitableTupleWrapper.map_to_awaitable_result_iterable][]
 of the class [trcks.oop.AwaitableTupleWrapper][]
 apply failable functions to each element individually
-and widen the wrapped [trcks.AwaitableTuple][] into
+and promote the wrapped [trcks.AwaitableTuple][] into
 a [trcks.AwaitableResultTuple][]
-(see the [glossary](../../glossary.md#widening)).
+(see the [glossary](../../glossary.md#promotion)).
 Similarly, the methods `tap_to_result`, `tap_to_result_iterable`,
 `tap_to_awaitable_result`, and `tap_to_awaitable_result_iterable`
-widen the wrapper based on the outcome of failable side effects.
+promote the wrapper based on the outcome of failable side effects.
 Processing short-circuits on the first [trcks.Failure][]:
 
 ```pycon

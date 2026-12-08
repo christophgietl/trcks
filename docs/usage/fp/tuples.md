@@ -494,7 +494,7 @@ Transformed to 'Length: 5'.
 
 ```
 
-The widening functions
+The promotion functions
 [trcks.fp.monads.awaitable_tuple.map_to_result][],
 [trcks.fp.monads.awaitable_tuple.map_to_result_iterable][],
 [trcks.fp.monads.awaitable_tuple.map_to_awaitable_result][], and
@@ -503,10 +503,10 @@ of the module [trcks.fp.monads.awaitable_tuple][]
 apply failable functions to each element individually
 and turn the [trcks.AwaitableTuple][] into
 a [trcks.AwaitableResultTuple][]
-(see the [glossary](../../glossary.md#widening)).
+(see the [glossary](../../glossary.md#promotion)).
 Similarly, the functions `tap_to_result`, `tap_to_result_iterable`,
 `tap_to_awaitable_result`, and `tap_to_awaitable_result_iterable`
-widen the pipeline based on the outcome of failable side effects.
+promote the pipeline based on the outcome of failable side effects.
 Processing short-circuits on the first [trcks.Failure][]:
 
 ```pycon
