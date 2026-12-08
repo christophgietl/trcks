@@ -17,15 +17,16 @@ This page maps common operations from one style to the other.
 | Async success step | [`.map_success_to_awaitable_result(f)`][trcks.oop.ResultWrapper.map_success_to_awaitable_result] | [`r.map_success_to_awaitable_result(f)`][trcks.fp.monads.result.map_success_to_awaitable_result] |
 | Unwrap the result | `.core` | result of `pipe(...)` |
 
-## Widening operations
+## Promotion operations
 
-Seven of the eight wrapper classes also have methods that [widen](../glossary.md#widening) the value
+Seven of the eight wrapper classes also have methods that
+[promote](../glossary.md#promotion) the value
 into a richer wrapper
 (e.g. `ResultWrapper` → `AwaitableResultWrapper`).
 The corresponding `trcks.fp.monads` module mirrors every one of these
 methods under the same function name,
 so the [`trcks.oop`](oop/index.md) and [`trcks.fp`](fp/index.md) styles stay
-call-compatible for widening operations too.
+call-compatible for promotion operations too.
 
 | Wrapper class | `trcks.fp.monads` module |
 |---|---|
@@ -38,10 +39,10 @@ call-compatible for widening operations too.
 | [`Wrapper`][trcks.oop.Wrapper] | [`identity`][trcks.fp.monads.identity] |
 
 Only the `AwaitableResultTuple` monad
-has no widening operations.
-The monad modules implement these functions by lifting the value into
+has no promotion operations.
+The monad modules implement these functions by promoting the value into
 the richer monad and then applying that monad's own function,
-and [`trcks.fp.composition.pipe`][] offers this lift-then-apply
+and [`trcks.fp.composition.pipe`][] offers this promote-then-apply
 composition as a general pattern.
 
 The full set of element-wise and homogeneous-tuple variants is covered
