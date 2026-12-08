@@ -46,7 +46,7 @@ Examples:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Concatenate, Never, ParamSpec
+from typing import TYPE_CHECKING, Concatenate, ParamSpec
 
 from trcks._typing import TypeVar, deprecated
 from trcks.fp._monads import awaitable_result_tuple as art
@@ -60,7 +60,7 @@ from trcks.fp._monads.tuple_ import (
     tap,
     tap_to_iterable,
 )
-from trcks.fp.composition import Composable2, compose
+from trcks.fp.composition import compose
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -234,15 +234,11 @@ def map_to_awaitable_result(
         >>> asyncio.run(art.to_coroutine_result_tuple(a_r_tpl_2))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        AwaitableResultTuple[Never, _T1],
-        AwaitableResultTuple[_F, _S],
-    ] = (
+    return compose(
         art.construct_successes_from_iterable,
+        art.widen_successes_to_awaitable_result_tuple,
         art.map_successes_to_awaitable_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def map_to_awaitable_result_iterable(
@@ -290,15 +286,11 @@ def map_to_awaitable_result_iterable(
         >>> asyncio.run(art.to_coroutine_result_tuple(a_r_tpl_2))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        AwaitableResultTuple[Never, _T1],
-        AwaitableResultTuple[_F, _S],
-    ] = (
+    return compose(
         art.construct_successes_from_iterable,
+        art.widen_successes_to_awaitable_result_tuple,
         art.map_successes_to_awaitable_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use map_to_awaitable_result_iterable instead")
@@ -570,15 +562,11 @@ def tap_to_awaitable_result(
         >>> asyncio.run(art.to_coroutine_result_tuple(a_r_tpl_2))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        AwaitableResultTuple[Never, _T1],
-        AwaitableResultTuple[_F, _T1],
-    ] = (
+    return compose(
         art.construct_successes_from_iterable,
+        art.widen_successes_to_awaitable_result_tuple,
         art.tap_successes_to_awaitable_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def tap_to_awaitable_result_iterable(
@@ -627,15 +615,11 @@ def tap_to_awaitable_result_iterable(
         >>> asyncio.run(art.to_coroutine_result_tuple(a_r_tpl_2))
         ('failure', 'negative')
     """
-    c: Composable2[
-        [tuple[_T1, ...]],
-        AwaitableResultTuple[Never, _T1],
-        AwaitableResultTuple[_F, _T1],
-    ] = (
+    return compose(
         art.construct_successes_from_iterable,
+        art.widen_successes_to_awaitable_result_tuple,
         art.tap_successes_to_awaitable_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use tap_to_awaitable_result_iterable instead")

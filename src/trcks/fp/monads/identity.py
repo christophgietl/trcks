@@ -5,7 +5,7 @@ Provides utilities for functional composition of synchronous functions.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Concatenate, Never, ParamSpec
+from typing import TYPE_CHECKING, Concatenate, ParamSpec
 
 from trcks._typing import TypeVar, deprecated
 from trcks.fp._monads import awaitable as a
@@ -16,7 +16,7 @@ from trcks.fp._monads import result as r
 from trcks.fp._monads import result_tuple as rt
 from trcks.fp._monads import tuple_ as t
 from trcks.fp._monads.identity import tap
-from trcks.fp.composition import Composable2, compose
+from trcks.fp.composition import compose
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Iterable
@@ -228,15 +228,11 @@ def map_to_awaitable_result_iterable(
         >>> asyncio.run(art.to_coroutine_result_tuple(a_r_tpl))
         ('success', (5.0, 10.0))
     """
-    c: Composable2[
-        [_T1],
-        AwaitableResultTuple[Never, _T1],
-        AwaitableResultTuple[_F, _S],
-    ] = (
+    return compose(
         art.construct_successes,
+        art.widen_successes_to_awaitable_result_tuple,
         art.map_successes_to_awaitable_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use map_to_awaitable_result_iterable instead")
@@ -578,15 +574,11 @@ def tap_to_awaitable_result_iterable(
         Wrote 'Hello, world!' twice.
         ('success', ('Hello, world!', 'Hello, world!'))
     """
-    c: Composable2[
-        [_T1],
-        AwaitableResultTuple[Never, _T1],
-        AwaitableResultTuple[_F, _T1],
-    ] = (
+    return compose(
         art.construct_successes,
+        art.widen_successes_to_awaitable_result_tuple,
         art.tap_successes_to_awaitable_result_iterable(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 @deprecated("Use tap_to_awaitable_result_iterable instead")

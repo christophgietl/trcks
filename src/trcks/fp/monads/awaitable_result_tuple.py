@@ -43,6 +43,15 @@ from typing import TYPE_CHECKING, Concatenate, ParamSpec
 
 from trcks._typing import TypeVar, deprecated
 from trcks.fp._monads.awaitable_result_tuple import (
+    MapFailure,
+    MapFailureToIterable,
+    MapFailureToResult,
+    MapSuccesses,
+    MapSuccessesToResult,
+    TapFailure,
+    TapFailureToResult,
+    TapSuccesses,
+    TapSuccessesToResult,
     construct_failure,
     construct_failure_from_awaitable,
     construct_from_awaitable_result,
@@ -86,6 +95,7 @@ from trcks.fp._monads.awaitable_result_tuple import (
     tap_successes_to_result,
     tap_successes_to_result_iterable,
     to_coroutine_result_tuple,
+    widen_successes_to_awaitable_result_tuple,
 )
 
 if TYPE_CHECKING:
@@ -100,6 +110,15 @@ if TYPE_CHECKING:
     )
 
 __all__ = [
+    "MapFailure",
+    "MapFailureToIterable",
+    "MapFailureToResult",
+    "MapSuccesses",
+    "MapSuccessesToResult",
+    "TapFailure",
+    "TapFailureToResult",
+    "TapSuccesses",
+    "TapSuccessesToResult",
     "construct_failure",
     "construct_failure_from_awaitable",
     "construct_from_awaitable_result",
@@ -163,6 +182,7 @@ __all__ = [
     "tap_successes_to_result_tuple",
     "tap_successes_to_tuple",
     "to_coroutine_result_tuple",
+    "widen_successes_to_awaitable_result_tuple",
 ]
 __docformat__ = "google"
 
