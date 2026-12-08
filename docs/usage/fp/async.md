@@ -347,3 +347,38 @@ The functions [trcks.fp.monads.identity.map_to_awaitable_result][],
 ('success', 42)
 
 ```
+
+The module [trcks.fp.monads.awaitable_result_tuple][] also provides the function
+[trcks.fp.monads.awaitable_result_tuple.widen_successes_to_awaitable_result_tuple][].
+It returns its argument unchanged, but with the static type widened
+from [trcks.AwaitableSuccessTuple][] to [trcks.AwaitableResultTuple][].
+Static type checkers can then verify compositions in which
+an [trcks.AwaitableSuccessTuple][] value flows into a step
+that accepts an [trcks.AwaitableResultTuple][] value.
+The functions [trcks.fp.monads.awaitable.map_to_awaitable_result_iterable][],
+[trcks.fp.monads.awaitable.map_to_result_iterable][],
+[trcks.fp.monads.awaitable.tap_to_awaitable_result_iterable][],
+[trcks.fp.monads.awaitable.tap_to_result_iterable][],
+[trcks.fp.monads.awaitable_tuple.map_to_awaitable_result][],
+[trcks.fp.monads.awaitable_tuple.map_to_awaitable_result_iterable][],
+[trcks.fp.monads.awaitable_tuple.map_to_result][],
+[trcks.fp.monads.awaitable_tuple.map_to_result_iterable][],
+[trcks.fp.monads.awaitable_tuple.tap_to_awaitable_result][],
+[trcks.fp.monads.awaitable_tuple.tap_to_awaitable_result_iterable][],
+[trcks.fp.monads.awaitable_tuple.tap_to_result][],
+[trcks.fp.monads.awaitable_tuple.tap_to_result_iterable][],
+[trcks.fp.monads.identity.map_to_awaitable_result_iterable][],
+[trcks.fp.monads.identity.tap_to_awaitable_result_iterable][],
+[trcks.fp.monads.tuple_.map_to_awaitable_result][],
+[trcks.fp.monads.tuple_.map_to_awaitable_result_iterable][],
+[trcks.fp.monads.tuple_.tap_to_awaitable_result][], and
+[trcks.fp.monads.tuple_.tap_to_awaitable_result_iterable][] use it internally.
+
+```pycon
+>>> from trcks.fp.monads import awaitable_result_tuple as art
+>>> a_s_tpl = art.construct_successes(42)
+>>> a_r_tpl = art.widen_successes_to_awaitable_result_tuple(a_s_tpl)
+>>> asyncio.run(art.to_coroutine_result_tuple(a_r_tpl))
+('success', (42,))
+
+```
