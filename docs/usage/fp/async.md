@@ -325,3 +325,25 @@ LOG: Persisting 'Hello, world!'.
 ('failure', 'Out of disk space')
 
 ```
+
+The module [trcks.fp.monads.awaitable_result][] also provides the function
+[trcks.fp.monads.awaitable_result.widen_success_to_awaitable_result][].
+It returns its argument unchanged, but with the static type widened
+from [trcks.AwaitableSuccess][] to [trcks.AwaitableResult][].
+Static type checkers can then verify compositions in which
+an [trcks.AwaitableSuccess][] value flows into a step
+that accepts an [trcks.AwaitableResult][] value.
+The functions [trcks.fp.monads.identity.map_to_awaitable_result][],
+[trcks.fp.monads.identity.tap_to_awaitable_result][],
+[trcks.fp.monads.awaitable.map_to_awaitable_result][],
+[trcks.fp.monads.awaitable.map_to_result][],
+[trcks.fp.monads.awaitable.tap_to_awaitable_result][], and
+[trcks.fp.monads.awaitable.tap_to_result][] use it internally.
+
+```pycon
+>>> awtbl_success = ar.construct_success(42)
+>>> a_rslt = ar.widen_success_to_awaitable_result(awtbl_success)
+>>> asyncio.run(ar.to_coroutine_result(a_rslt))
+('success', 42)
+
+```

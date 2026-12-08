@@ -183,15 +183,11 @@ def map_to_awaitable_result(
         >>> asyncio.run(ar.to_coroutine_result(a_rslt))
         ('success', 42.0)
     """
-    c: Composable2[
-        [Awaitable[_T1]],
-        AwaitableResult[Never, _T1],
-        AwaitableResult[_F, _S],
-    ] = (
+    return compose(
         ar.construct_success_from_awaitable,
+        ar.widen_success_to_awaitable_result,
         ar.map_success_to_awaitable_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def map_to_awaitable_result_iterable(
@@ -340,15 +336,11 @@ def map_to_result(
         >>> asyncio.run(ar.to_coroutine_result(a_rslt))
         ('failure', 'negative value')
     """
-    c: Composable2[
-        [Awaitable[_T1]],
-        AwaitableResult[Never, _T1],
-        AwaitableResult[_F, _S],
-    ] = (
+    return compose(
         ar.construct_success_from_awaitable,
+        ar.widen_success_to_awaitable_result,
         ar.map_success_to_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def map_to_result_iterable(
@@ -527,15 +519,11 @@ def tap_to_awaitable_result(
         Wrote 'Hello, world!' to file output.txt.
         ('success', 'Hello, world!')
     """
-    c: Composable2[
-        [Awaitable[_T1]],
-        AwaitableResult[Never, _T1],
-        AwaitableResult[_F, _T1],
-    ] = (
+    return compose(
         ar.construct_success_from_awaitable,
+        ar.widen_success_to_awaitable_result,
         ar.tap_success_to_awaitable_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def tap_to_awaitable_result_iterable(
@@ -705,15 +693,11 @@ def tap_to_result(
         Positive float: 3.5
         ('success', 3.5)
     """
-    c: Composable2[
-        [Awaitable[_T1]],
-        AwaitableResult[Never, _T1],
-        AwaitableResult[_F, _T1],
-    ] = (
+    return compose(
         ar.construct_success_from_awaitable,
+        ar.widen_success_to_awaitable_result,
         ar.tap_success_to_result(callable_, *args, **kwargs),
     )
-    return compose(*c)
 
 
 def tap_to_result_iterable(
