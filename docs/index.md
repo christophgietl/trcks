@@ -143,6 +143,11 @@ in the following example.
        In this case, gather all arguments for `pipe` in a variable annotated
        with an appropriate `trcks.fp.composition.Pipeline*` type, and pass
        that variable to `pipe` with unpacking (e.g. `pipe(*pipeline)`).
+    6. <!-- rumdl-disable-line MD032 --> If you type-check your code with
+       `pyright`, `pyright` may fail to infer the failure type arguments of
+       `pipe` calls that pass results of generic `map*` or `tap*` helper
+       functions when the failure types are `Literal`s.
+       In this case, use classes for your failure types.
 
 ## Still not convinced?
 
