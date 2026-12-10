@@ -175,7 +175,10 @@ class TapSuccessesToResult(
 
 
 class TapSuccesses(TapSuccessesToResult[_S1, Never], Protocol[_S1]):
-    """The return type of [trcks.fp.monads.result_tuple.tap_successes][]."""
+    """The return type of
+    [trcks.fp.monads.result_tuple.tap_successes][] and
+    [trcks.fp.monads.result_tuple.tap_successes_to_iterable][].
+    """
 
     @override
     def __call__(self, r_tpl: ResultTuple[_F1, _S1], /) -> ResultTuple[_F1, _S1]:
